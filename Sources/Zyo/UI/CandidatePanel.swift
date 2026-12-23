@@ -120,20 +120,24 @@ private final class CandidateView: NSView {
         didSet { if hovered != oldValue { needsDisplay = true } }
     }
 
-    private let padding: CGFloat = 3
-    private let itemPadX: CGFloat = 6
-    private let itemPadY: CGFloat = 2
+    /// 候选窗大小设置的缩放倍数，每次 relayout 时重新读取，下次输入即生效
+    private var scale: CGFloat = 1
+    private func scaled(_ value: CGFloat) -> CGFloat { (value * scale).rounded() }
+
+    private var padding: CGFloat { scaled(3) }
+    private var itemPadX: CGFloat { scaled(6) }
+    private var itemPadY: CGFloat { scaled(2) }
     /// 两行时窗口的圆角；只有一行时做成胶囊形
-    private let multiRowCornerRadius: CGFloat = 15
+    private var multiRowCornerRadius: CGFloat { scaled(15) }
     /// 候选行与译文行之间分隔线上下各留的间距
-    private let separatorGap: CGFloat = 2
-    private let maxTranslationWidth: CGFloat = 520
-    private let candidateFont = NSFont.systemFont(ofSize: 16)
-    private let indexFont = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
-    private let indexGap: CGFloat = 4
-    private let translationFont = NSFont.systemFont(ofSize: 13)
-    private let flashFont = NSFont.systemFont(ofSize: 15, weight: .medium)
-    private let symbolGap: CGFloat = 6
+    private var separatorGap: CGFloat { scaled(2) }
+    private var maxTranslationWidth: CGFloat { scaled(520) }
+    private var candidateFont: NSFont { .systemFont(ofSize: scaled(16)) }
+    private var indexFont: NSFont { .monospacedDigitSystemFont(ofSize: scaled(11), weight: .regular) }
+    private var indexGap: CGFloat { scaled(4) }
+    private var translationFont: NSFont { .systemFont(ofSize: scaled(13)) }
+    private var flashFont: NSFont { .systemFont(ofSize: scaled(15), weight: .medium) }
+    private var symbolGap: CGFloat { scaled(6) }
     private var separatorY: CGFloat?
     private var symbolImage: NSImage?
 
@@ -167,6 +171,7 @@ private final class CandidateView: NSView {
     }
 
     private func relayout() {
+        scale = CGFloat(Preferences.candidateScale)
         candidateRects = []
         var x = padding
         var rowHeight: CGFloat = 0
@@ -185,10 +190,10 @@ private final class CandidateView: NSView {
             with: NSSize(width: textWidth, height: .greatestFiniteMagnitude),
             options: [.usesLineFragmentOrigin, .usesFontLeading]
         )
-        symbolImage = model.badge.map(Self.badgeImage) ?? model.symbol
+        symbolImage = model.badge.map { Self.badgeImage($0, size: scaled(16)) } ?? model.symbol
             .flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }?
             .withSymbolConfiguration(
-                NSImage.SymbolConfiguration(pointSize: 15, weight: .medium)
+                NSImage.SymbolConfiguration(pointSize: scaled(15), weight: .medium)
                     .applying(.init(paletteColors: [.controlAccentColor]))
             )
         let gap = model.translation.isEmpty ? 0 : symbolGap
@@ -218,10 +223,10 @@ private final class CandidateView: NSView {
             let active = highlighted && model.focus == .candidates
             if highlighted {
                 (active ? NSColor.controlAccentColor : NSColor.unemphasizedSelectedContentBackgroundColor).setFill()
-                Self.capsule(rect).fill()
+                capsule(rect).fill()
             } else if hovered == .candidate(index) {
                 NSColor.labelColor.withAlphaComponent(0.08).setFill()
-                Self.capsule(rect).fill()
+                capsule(rect).fill()
             }
             candidateString(index, active: active).draw(at: NSPoint(x: rect.minX + itemPadX, y: rect.minY + itemPadY))
         }
@@ -233,10 +238,10 @@ private final class CandidateView: NSView {
 
         if model.focus == .translation {
             NSColor.controlAccentColor.setFill()
-            Self.capsule(translationRect).fill()
+            capsule(translationRect).fill()
         } else if hovered == .translation {
             NSColor.labelColor.withAlphaComponent(0.08).setFill()
-            Self.capsule(translationRect).fill()
+            capsule(translationRect).fill()
         }
         var textRect = translationRect.insetBy(dx: itemPadX, dy: itemPadY)
         if let symbolImage {
@@ -252,9 +257,9 @@ private final class CandidateView: NSView {
     }
 
     /// 把单个字画成和 SF Symbol 同样大小、同样颜色的图标
-    private static func badgeImage(_ text: String) -> NSImage {
+    private static func badgeImage(_ text: String, size fontSize: CGFloat) -> NSImage {
         let string = NSAttributedString(string: text, attributes: [
-            .font: NSFont.systemFont(ofSize: 16, weight: .semibold),
+            .font: NSFont.systemFont(ofSize: fontSize, weight: .semibold),
             .foregroundColor: NSColor.controlAccentColor,
         ])
         let size = string.size()
@@ -265,8 +270,8 @@ private final class CandidateView: NSView {
     }
 
     /// 单行时是胶囊形；译文折成多行时圆角封顶，避免变成椭圆
-    private static func capsule(_ rect: NSRect) -> NSBezierPath {
-        let radius = min(rect.height / 2, 14)
+    private func capsule(_ rect: NSRect) -> NSBezierPath {
+        let radius = min(rect.height / 2, scaled(14))
         return NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius)
     }
 
