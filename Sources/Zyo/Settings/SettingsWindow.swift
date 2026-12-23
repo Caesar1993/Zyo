@@ -117,6 +117,7 @@ private struct SettingsView: View {
 
     @State private var schemeID = Preferences.schemeID
     @State private var buffersSentence = Preferences.buffersSentence
+    @State private var candidateSizeID = Preferences.candidateSizeID
     @State private var foreignLanguage = Preferences.foreignLanguage
     @State private var packStatus = PackStatus.checking
     @State private var downloadConfiguration: TranslationSession.Configuration?
@@ -137,6 +138,14 @@ private struct SettingsView: View {
                     IconLabel("整句翻译", symbol: "text.append", color: .purple)
                 }
                 .onChange(of: buffersSentence) { _, on in Preferences.buffersSentence = on }
+                Picker(selection: $candidateSizeID) {
+                    ForEach(Preferences.candidateSizes, id: \.id) { size in
+                        Text(size.name).tag(size.id)
+                    }
+                } label: {
+                    IconLabel("候选窗大小", symbol: "textformat.size", color: .orange)
+                }
+                .onChange(of: candidateSizeID) { _, id in Preferences.candidateSizeID = id }
             } header: {
                 Text("输入方案")
             }
