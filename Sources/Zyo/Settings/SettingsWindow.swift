@@ -134,18 +134,18 @@ private struct SettingsView: View {
                     IconLabel("中文输入", symbol: "keyboard", color: .blue)
                 }
                 .onChange(of: schemeID) { _, id in Preferences.schemeID = id }
-                Toggle(isOn: $buffersSentence) {
-                    IconLabel("整句翻译", symbol: "text.append", color: .purple)
-                }
-                .onChange(of: buffersSentence) { _, on in Preferences.buffersSentence = on }
                 Picker(selection: $candidateSizeID) {
                     ForEach(Preferences.candidateSizes, id: \.id) { size in
                         Text(size.name).tag(size.id)
                     }
                 } label: {
-                    IconLabel("候选窗大小", symbol: "textformat.size", color: .orange)
+                    IconLabel("字体大小", symbol: "textformat.size", color: .orange)
                 }
                 .onChange(of: candidateSizeID) { _, id in Preferences.candidateSizeID = id }
+                Toggle(isOn: $buffersSentence) {
+                    IconLabel("整句翻译", symbol: "text.append", color: .purple)
+                }
+                .onChange(of: buffersSentence) { _, on in Preferences.buffersSentence = on }
             } header: {
                 Text("输入方案")
             }
