@@ -35,9 +35,8 @@ enum Preferences {
         CandidateSize(id: "standard", name: "标准", scale: 1),
         CandidateSize(id: "large", name: "大", scale: 1.25),
         CandidateSize(id: "xlarge", name: "特大", scale: 1.5),
-        CandidateSize(id: "xxlarge", name: "超大", scale: 2),
     ]
-    static let defaultCandidateSizeID = "xlarge"
+    static let defaultCandidateSizeID = "standard"
 
     private static let schemeKey = "pinyinScheme"
     private static let candidateSizeKey = "candidateSize"
